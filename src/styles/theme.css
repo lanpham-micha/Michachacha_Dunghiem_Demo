@@ -117,65 +117,68 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+  
+  /* Đăng ký các Keyframes Animation trực tiếp vào hệ thống v4 */
+  @keyframes slide-in-right {
+    from { transform: translateX(100%); }
+    to { transform: translateX(0); }
+  }
+  @keyframes slide-out-right {
+    from { transform: translateX(0); }
+    to { transform: translateX(100%); }
+  }
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    border-color: var(--border);
+    outline-color: rgba(212, 121, 42, 0.5); /* Sử dụng trực tiếp mã màu --ring */
   }
 
   body {
-    @apply bg-background text-foreground;
+    background-color: var(--background);
+    color: var(--foreground);
   }
-
-  /**
-  * Default typography styles for HTML elements (h1-h4, p, label, button, input).
-  * These are in @layer base, so Tailwind utility classes (like text-sm, text-lg) automatically override them.
-  */
 
   html {
     font-size: var(--font-size);
   }
 
   h1 {
-    font-size: var(--text-2xl);
+    font-size: 1.5rem; /* Tương đương text-2xl truyền thống */
     font-weight: var(--font-weight-medium);
     line-height: 1.5;
   }
 
   h2 {
-    font-size: var(--text-xl);
+    font-size: 1.25rem; /* Tương đương text-xl */
     font-weight: var(--font-weight-medium);
     line-height: 1.5;
   }
 
   h3 {
-    font-size: var(--text-lg);
+    font-size: 1.125rem; /* Tương đương text-lg */
     font-weight: var(--font-weight-medium);
     line-height: 1.5;
   }
 
-  h4 {
-    font-size: var(--text-base);
-    font-weight: var(--font-weight-medium);
-    line-height: 1.5;
-  }
-
-  label {
-    font-size: var(--text-base);
-    font-weight: var(--font-weight-medium);
-    line-height: 1.5;
-  }
-
-  button {
-    font-size: var(--text-base);
+  h4, label, button {
+    font-size: 1rem; /* Tương đương text-base */
     font-weight: var(--font-weight-medium);
     line-height: 1.5;
   }
 
   input {
-    font-size: var(--text-base);
+    font-size: 1rem;
     font-weight: var(--font-weight-normal);
     line-height: 1.5;
+  }
+
+  /* Kích hoạt hiệu ứng đóng/mở mượt mà cho khung Drawer của menu burger */
+  [data-state="open"].data-\[state\=open\]\:animate-in {
+    animation: slide-in-right 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  [data-state="closed"].data-\[state\=closed\]\:animate-out {
+    animation: slide-out-right 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   }
 }

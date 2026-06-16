@@ -1,4 +1,7 @@
+import { useState } from "react";
 import { Link, useLocation } from "react-router";
+import { Menu } from "lucide-react";
+import { Sheet, SheetContent, SheetTrigger, SheetHeader, SheetTitle } from "./ui/sheet";
 
 const PAGES = [
   { id: "", label: "Trang Chủ" },
@@ -14,6 +17,7 @@ const PAGES = [
 export function Navbar() {
   const location = useLocation();
   const currentPath = location.pathname;
+  const [open, setOpen] = useState(false);
 
   return (
     <nav
@@ -21,14 +25,13 @@ export function Navbar() {
       style={{ backgroundColor: "rgba(250, 246, 239, 0.95)", backdropFilter: "blur(12px)" }}
     >
       <div className="max-w-7xl mx-auto px-5 h-16 flex items-center justify-between">
-        {/* Logo dùng ảnh cục bộ và đã căn chỉnh giãn cách chữ */}
+        {/* Logo */}
         <Link to="/" className="flex items-center gap-2.5 cursor-pointer">
           <img 
             src="/images/1.png.png" 
             alt="Logo Chợ Nổi Cái Răng" 
             className="w-9 h-9 rounded-full object-cover"
           />
-          {/* Thay đổi từ leading-none thành cấu trúc flex giãn cách dòng */}
           <div className="flex flex-col space-y-1">
             <p style={{ fontFamily: "'Playfair Display', serif", fontWeight: 700, fontSize: "1rem", color: "var(--primary)", lineHeight: 1 }}>
               Chợ Nổi
@@ -39,7 +42,7 @@ export function Navbar() {
           </div>
         </Link>
 
-        {/* Desktop nav dùng thẻ Link */}
+        {/* Desktop nav (Chỉ hiện trên máy tính) */}
         <div className="hidden lg:flex items-center gap-0.5">
           {PAGES.map((p) => {
             const targetPath = `/${p.id}`;
@@ -63,7 +66,7 @@ export function Navbar() {
           })}
         </div>
 
-        {/* CTA đặt tour */}
+        {/* CTA đặt tour trên Desktop */}
         <div className="hidden lg:flex">
           <Link
             to="/tours"
@@ -72,6 +75,59 @@ export function Navbar() {
           >
             Đặt Tour
           </Link>
+        </div>
+
+        {/* Burger Menu dành cho Mobile (Ẩn trên máy tính, hiện trên điện thoại) */}
+        <div className="flex lg:hidden">
+          <Sheet open={open} onOpenChange={setOpen}>
+            <SheetTrigger asChild>
+              <button className="p-2 text-primary hover:bg-secondary rounded-lg transition-colors cursor-pointer">
+                <Menu className="w-6 h-6" />
+              </button>
+            </SheetTrigger>
+            <SheetContent side="right" className="w-[280px] sm:w-[350px] p-6 bg-[#faf6ef]">
+              <SheetHeader className="text-left mb-6">
+                <SheetTitle style={{ fontFamily: "'Playfair Display', serif", color: "var(--primary)" }}>
+                  Menu Khám Phá
+                </SheetTitle>
+              </SheetHeader>
+              
+              {/* Danh sách các link trong Burger Menu */}
+              <div className="flex flex-col gap-2">
+                {PAGES.map((p) => {
+                  const targetPath = `/${p.id}`;
+                  const isActive = currentPath === targetPath || (p.id === "" && currentPath === "/");
+
+                  return (
+                    <Link
+                      key={p.id}
+                      to={targetPath}
+                      onClick={() => setOpen(false)} // Tự động đóng menu khi bấm chuyển trang
+                      className="px-4 py-3 rounded-xl text-base transition-all text-left"
+                      style={{
+                        fontFamily: "'Inter', sans-serif",
+                        fontWeight: isActive ? 600 : 400,
+                        color: isActive ? "var(--primary)" : "var(--muted-foreground)",
+                        backgroundColor: isActive ? "var(--secondary)" : "transparent",
+                      }}
+                    >
+                      {p.label}
+                    </Link>
+                  );
+                })}
+                
+                {/* Nút đặt tour phiên bản mobile nằm cuối danh sách */}
+                <Link
+                  to="/tours"
+                  onClick={() => setOpen(false)}
+                  className="mt-4 px-4 py-3 rounded-full text-center text-sm font-medium block shadow-sm"
+                  style={{ backgroundColor: "var(--accent)", color: "#fff", fontFamily: "'Inter', sans-serif" }}
+                >
+                  Đặt Tour Ngay
+                </Link>
+              </div>
+            </SheetContent>
+          </Sheet>
         </div>
       </div>
     </nav>

@@ -156,7 +156,54 @@ vite.config.ts
 This section contains the contents of the repository's files.
 
 <file path=".gitignore">
+# Các thư mục chứa dependency của Node.js
+node_modules/
+jspm_packages/
 
+# Thư mục build / đầu ra của dự án (Vite)
+dist/
+dist-ssr/
+*.local
+
+# Các tệp nhật ký (Logs)
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Các tệp cấu hình môi trường bảo mật (chứa API Key, mật khẩu...)
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Tệp lưu trữ lịch sử cấu hình Firebase hoặc Vercel (nếu có)
+.firebase/
+.vercel/
+
+# Thư mục cache và công cụ build hệ thống
+.npm
+.eslintcache
+.stylelintcache
+.vite
+.parcel-cache
+
+# Cấu hình IDE / Trình soạn thảo văn bản riêng cá nhân
+.idea/
+.vscode/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Các tệp hệ điều hành tự động sinh ra
+.DS_Store
+Thumbs.db
 </file>
 
 <file path="ATTRIBUTIONS.md">
@@ -1052,7 +1099,10 @@ export function FormSection() {
 </file>
 
 <file path="src/components/Navbar.jsx">
+import { useState } from "react";
 import { Link, useLocation } from "react-router";
+import { Menu } from "lucide-react";
+import { Sheet, SheetContent, SheetTrigger, SheetHeader, SheetTitle } from "./ui/sheet";
 
 const PAGES = [
   { id: "", label: "Trang Chủ" },
@@ -1068,6 +1118,7 @@ const PAGES = [
 export function Navbar() {
   const location = useLocation();
   const currentPath = location.pathname;
+  const [open, setOpen] = useState(false);
 
   return (
     <nav
@@ -1075,14 +1126,13 @@ export function Navbar() {
       style={{ backgroundColor: "rgba(250, 246, 239, 0.95)", backdropFilter: "blur(12px)" }}
     >
       <div className="max-w-7xl mx-auto px-5 h-16 flex items-center justify-between">
-        {/* Logo dùng ảnh cục bộ và đã căn chỉnh giãn cách chữ */}
+        {/* Logo */}
         <Link to="/" className="flex items-center gap-2.5 cursor-pointer">
           <img 
             src="/images/1.png.png" 
             alt="Logo Chợ Nổi Cái Răng" 
             className="w-9 h-9 rounded-full object-cover"
           />
-          {/* Thay đổi từ leading-none thành cấu trúc flex giãn cách dòng */}
           <div className="flex flex-col space-y-1">
             <p style={{ fontFamily: "'Playfair Display', serif", fontWeight: 700, fontSize: "1rem", color: "var(--primary)", lineHeight: 1 }}>
               Chợ Nổi
@@ -1093,7 +1143,7 @@ export function Navbar() {
           </div>
         </Link>
 
-        {/* Desktop nav dùng thẻ Link */}
+        {/* Desktop nav (Chỉ hiện trên máy tính) */}
         <div className="hidden lg:flex items-center gap-0.5">
           {PAGES.map((p) => {
             const targetPath = `/${p.id}`;
@@ -1117,7 +1167,7 @@ export function Navbar() {
           })}
         </div>
 
-        {/* CTA đặt tour */}
+        {/* CTA đặt tour trên Desktop */}
         <div className="hidden lg:flex">
           <Link
             to="/tours"
@@ -1126,6 +1176,59 @@ export function Navbar() {
           >
             Đặt Tour
           </Link>
+        </div>
+
+        {/* Burger Menu dành cho Mobile (Ẩn trên máy tính, hiện trên điện thoại) */}
+        <div className="flex lg:hidden">
+          <Sheet open={open} onOpenChange={setOpen}>
+            <SheetTrigger asChild>
+              <button className="p-2 text-primary hover:bg-secondary rounded-lg transition-colors cursor-pointer">
+                <Menu className="w-6 h-6" />
+              </button>
+            </SheetTrigger>
+            <SheetContent side="right" className="w-[280px] sm:w-[350px] p-6 bg-[#faf6ef]">
+              <SheetHeader className="text-left mb-6">
+                <SheetTitle style={{ fontFamily: "'Playfair Display', serif", color: "var(--primary)" }}>
+                  Menu Khám Phá
+                </SheetTitle>
+              </SheetHeader>
+              
+              {/* Danh sách các link trong Burger Menu */}
+              <div className="flex flex-col gap-2">
+                {PAGES.map((p) => {
+                  const targetPath = `/${p.id}`;
+                  const isActive = currentPath === targetPath || (p.id === "" && currentPath === "/");
+
+                  return (
+                    <Link
+                      key={p.id}
+                      to={targetPath}
+                      onClick={() => setOpen(false)} // Tự động đóng menu khi bấm chuyển trang
+                      className="px-4 py-3 rounded-xl text-base transition-all text-left"
+                      style={{
+                        fontFamily: "'Inter', sans-serif",
+                        fontWeight: isActive ? 600 : 400,
+                        color: isActive ? "var(--primary)" : "var(--muted-foreground)",
+                        backgroundColor: isActive ? "var(--secondary)" : "transparent",
+                      }}
+                    >
+                      {p.label}
+                    </Link>
+                  );
+                })}
+                
+                {/* Nút đặt tour phiên bản mobile nằm cuối danh sách */}
+                <Link
+                  to="/tours"
+                  onClick={() => setOpen(false)}
+                  className="mt-4 px-4 py-3 rounded-full text-center text-sm font-medium block shadow-sm"
+                  style={{ backgroundColor: "var(--accent)", color: "#fff", fontFamily: "'Inter', sans-serif" }}
+                >
+                  Đặt Tour Ngay
+                </Link>
+              </div>
+            </SheetContent>
+          </Sheet>
         </div>
       </div>
     </nav>
@@ -8098,66 +8201,69 @@ export function ToursPage() {
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+  
+  /* Đăng ký các Keyframes Animation trực tiếp vào hệ thống v4 */
+  @keyframes slide-in-right {
+    from { transform: translateX(100%); }
+    to { transform: translateX(0); }
+  }
+  @keyframes slide-out-right {
+    from { transform: translateX(0); }
+    to { transform: translateX(100%); }
+  }
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    border-color: var(--border);
+    outline-color: rgba(212, 121, 42, 0.5); /* Sử dụng trực tiếp mã màu --ring */
   }
 
   body {
-    @apply bg-background text-foreground;
+    background-color: var(--background);
+    color: var(--foreground);
   }
-
-  /**
-  * Default typography styles for HTML elements (h1-h4, p, label, button, input).
-  * These are in @layer base, so Tailwind utility classes (like text-sm, text-lg) automatically override them.
-  */
 
   html {
     font-size: var(--font-size);
   }
 
   h1 {
-    font-size: var(--text-2xl);
+    font-size: 1.5rem; /* Tương đương text-2xl truyền thống */
     font-weight: var(--font-weight-medium);
     line-height: 1.5;
   }
 
   h2 {
-    font-size: var(--text-xl);
+    font-size: 1.25rem; /* Tương đương text-xl */
     font-weight: var(--font-weight-medium);
     line-height: 1.5;
   }
 
   h3 {
-    font-size: var(--text-lg);
+    font-size: 1.125rem; /* Tương đương text-lg */
     font-weight: var(--font-weight-medium);
     line-height: 1.5;
   }
 
-  h4 {
-    font-size: var(--text-base);
-    font-weight: var(--font-weight-medium);
-    line-height: 1.5;
-  }
-
-  label {
-    font-size: var(--text-base);
-    font-weight: var(--font-weight-medium);
-    line-height: 1.5;
-  }
-
-  button {
-    font-size: var(--text-base);
+  h4, label, button {
+    font-size: 1rem; /* Tương đương text-base */
     font-weight: var(--font-weight-medium);
     line-height: 1.5;
   }
 
   input {
-    font-size: var(--text-base);
+    font-size: 1rem;
     font-weight: var(--font-weight-normal);
     line-height: 1.5;
+  }
+
+  /* Kích hoạt hiệu ứng đóng/mở mượt mà cho khung Drawer của menu burger */
+  [data-state="open"].data-\[state\=open\]\:animate-in {
+    animation: slide-in-right 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  [data-state="closed"].data-\[state\=closed\]\:animate-out {
+    animation: slide-out-right 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   }
 }
 </file>
